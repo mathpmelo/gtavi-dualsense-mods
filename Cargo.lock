@@ -3,8 +3,16 @@
 version = 4
 
 [[package]]
+name = "dualsense-map"
+version = "0.6.0"
+dependencies = [
+ "pad-common",
+ "windows",
+]
+
+[[package]]
 name = "dualsense-speaker"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "pad-common",
  "windows",
@@ -12,7 +20,7 @@ dependencies = [
 
 [[package]]
 name = "pad-common"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "windows",
 ]

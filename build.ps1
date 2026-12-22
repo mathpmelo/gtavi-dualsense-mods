@@ -15,6 +15,7 @@ foreach ($t in 'tests', 'pads', 'gps-test') { Invoke-Step { & "build\Release\$t.
 
 New-Item -ItemType Directory -Force release | Out-Null
 Copy-Item target\release\dualsense_speaker.dll release\dualsense-speaker.dll
+Copy-Item target\release\dualsense_map.dll release\dualsense-map.dll
 Copy-Item build\Release\dualsense-gps.asi, build\Release\gyro-aim.asi release
 $parts = foreach ($f in 'vise\LICENSE', 'motion\GamepadMotion-LICENSE', 'minhook\LICENSE.txt') { "==== $f ====`r`n" + (Get-Content "third_party\$f" -Raw) }
 [IO.File]::WriteAllText("$PSScriptRoot\release\THIRD-PARTY.txt", ($parts -join "`r`n"))
