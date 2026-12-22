@@ -1,0 +1,37 @@
+cmake_minimum_required(VERSION 3.24)
+# One version for all the mods: the one in Cargo.toml.
+file(STRINGS Cargo.toml line REGEX "^version = " LIMIT_COUNT 1)
+string(REGEX MATCH "[0-9]+\\.[0-9]+\\.[0-9]+" version "${line}")
+project(gtavi_dualsense_mods VERSION ${version} LANGUAGES C CXX)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+add_compile_definitions(WIN32_LEAN_AND_MEAN NOMINMAX UNICODE _UNICODE)
+add_subdirectory(third_party/minhook EXCLUDE_FROM_ALL)
+
+# Gyro aiming: GyroVI by caitlynfyre, modified.
+add_library(gyro_core STATIC gyro-aim/src/motion.cpp gyro-aim/src/settings.cpp gyro-aim/src/hardware.cpp gyro-aim/src/playstation.cpp gyro-aim/src/sdl_pads.cpp gyro-aim/src/native_look.cpp)
+target_include_directories(gyro_core PUBLIC gyro-aim/src third_party/motion)
+target_link_libraries(gyro_core PUBLIC minhook setupapi cfgmgr32 hid user32)
+add_library(gyro-aim SHARED gyro-aim/src/plugin.cpp gyro-aim/src/gameplay.cpp gyro-aim/src/ui.cpp gyro-aim/src/pad.cpp)
+target_include_directories(gyro-aim PRIVATE third_party/vise)
+target_link_libraries(gyro-aim PRIVATE gyro_core)
+foreach(t tests pads)
+ add_executable(${t} gyro-aim/tests/${t}.cpp)
+ target_link_libraries(${t} PRIVATE gyro_core)
+endforeach()
+
+# GPS turns on the DualSense.
+add_library(dualsense-gps SHARED gps/plugin.cpp gps/pad.cpp)
+target_include_directories(dualsense-gps PRIVATE third_party/vise)
+target_link_libraries(dualsense-gps PRIVATE ole32)
+add_executable(gps-test gps/test.cpp gps/pad.cpp)
+target_link_libraries(gps-test PRIVATE ole32)
+
+foreach(t gyro-aim dualsense-gps)
+ set_target_properties(${t} PROPERTIES SUFFIX ".asi")
+ target_compile_definitions(${t} PRIVATE MODS_VERSION="${PROJECT_VERSION}")
+endforeach()
+foreach(t gyro_core gyro-aim tests pads dualsense-gps gps-test)
+ target_compile_options(${t} PRIVATE /W4 /permissive- /utf-8 /EHsc)
+endforeach()
